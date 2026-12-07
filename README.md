@@ -1,19 +1,9 @@
 # Graphene Workspace
 
-A local microscopy workspace for a lab studying graphene. The intended workflow
-is to inspect segmentation masks and prioritize image batches by the fraction
-covered by few-layer graphene. Training runs separately in Colab.
-
-**Current delivery: local workspace, portable model contract, dataset audit and
-model management, offline dataset preparation and a separate baseline trainer (WI-01 through WI-06 software).** Open without an account, import a
-compatible model ZIP, inspect its supplied evaluation, and explicitly select it.
-Model files, metadata and selection persist locally across restarts.
-
-Prediction, batch ranking and result exports are later Work Items and are not
-available in this build. The separate trainer and Colab notebook are available;
-30 pretrained Tesla T4 epochs completed; recovery from verified epoch 2 into a replacement runtime passed. The selected epoch is 23, with foreground macro Dice 0.913150 on annotated validation pixels.
-The selected checkpoint is retained in Drive; app-compatible export is a later item.
-Incomplete label coverage and limited sample identity prevent an independent accuracy claim.
+Graphene Workspace screens optical micrographs for few-layer graphene. Analyze
+one image or a batch, compare the original image with its predicted
+segmentation, and export a ranked list for follow-up. Inference runs locally on
+the CPU. Training and evaluation run separately.
 
 The [lab dataset audit](docs/review/wi03/00_INDEX.md) now records the supplied
 40-image export's label support, conflicts and evaluation limitations. It supports
@@ -48,8 +38,8 @@ cd ..
 ```
 
 Open **http://127.0.0.1:8000**. Stop with **Ctrl+C**. Restart using the same launcher.
-The server defaults to loopback and a single worker. No GPU is required for model
-management; inference/GPU support belongs to later items.
+The server defaults to loopback and a single worker. Local ONNX inference uses
+the CPU.
 
 Data defaults to `~/.local/share/graphene-segmentation` (or the configured XDG data
 directory). To choose another location:
@@ -62,22 +52,35 @@ See [local setup, backup and recovery](docs/09_LOCAL_WORKSPACE.md) before copyin
 or restoring a workspace. Existing Supabase and legacy model/MLflow data are
 untouched; this version starts a separate local workspace.
 
-## Import and select a model
+## Analyze and review microscopy images
 
-Open **Models**, choose a v1 model ZIP (maximum 256 MiB), and select **Import
-model**. Review its details, then choose **Select model**. Importing keeps your
-current selection. Reimporting the same ZIP reuses its entry; changed packages
-must use a new model ID. Few-layer settings come from the package.
+1. In **Analyze images**, choose or drop one or more PNG or JPEG files and check
+   the queue. Each batch supports up to 100 images, 8 megapixels and 32 MiB per
+   image. Convert higher-bit-depth PNGs to 8-bit before analysis.
+2. Select **Find few-layer graphene**. **Review results** opens with the
+   highest predicted coverage first. Coverage is the fraction of all image
+   pixels assigned to the few-layer class.
+3. Select a field and use **Compare**, **Original**, **Overlay**, or **Mask**.
+   The viewer supports zoom and overlay opacity. Check failed images and retry
+   them against the original model without clearing completed results.
+4. Export the **Ranking CSV** and **Masks ZIP** for the batch, or use the
+   image-level PNG and ZIP download links. The result ZIP contains the original,
+   indexed mask, overlay and prediction metadata.
 
-Evaluation is labeled **unmeasured** or **reported**. Reported results are supplied
-by the exporter and are not independently verified by the workspace. A selected
-model prepares the later prediction workflow; prediction is still unavailable.
+The batch queue remains available while the page is open. The workspace
+retains saved result files and the selected model across restarts.
 
-Model support is optional. For the storage-only installation, omit `--extra models`;
-the app still opens and shows saved model details, with installation guidance for
-import/selection. If a selected file is missing or damaged, choose an intact model
-or restore a complete workspace backup; the app never silently switches models.
-See [model management and recovery](docs/11_LOCAL_MODEL_MANAGEMENT.md).
+## Set up the segmentation model
+
+In **Analysis settings**, import a compatible model package ZIP (maximum
+256 MiB), review its details and choose **Select model**. Import preserves the
+current selection. Identical ZIPs reuse the same entry. Changed packages require
+a new model ID. Few-layer settings and any reported evaluation come from the
+package. See [model management and recovery](docs/11_LOCAL_MODEL_MANAGEMENT.md).
+
+For storage-only use, omit `--extra models`. The UI can still display saved
+model details and guide installation of the optional runtime. The repository
+contains no microscopy photos or trained weights.
 
 ## Development and verification
 

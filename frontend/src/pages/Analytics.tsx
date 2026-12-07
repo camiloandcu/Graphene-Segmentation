@@ -269,7 +269,7 @@ export default function Analytics() {
           <Card title="Training History" className="mb-4">
             <p className="text-xs mb-4 font-semibold" style={{ color: "var(--cl-font-secondary)" }}>
               Experiment: <span style={{ color: "var(--cl-blue)" }}>{selectedExp.name}</span>
-              {activeTraining && <> &nbsp;·&nbsp; Training: <span style={{ color: "var(--cl-blue)" }}>{activeTraining.id}</span></>}
+              {activeTraining && <>, Training: <span style={{ color: "var(--cl-blue)" }}>{activeTraining.id}</span></>}
             </p>
             {trainings.length === 0
               ? <p className="text-xs" style={{ color: "var(--cl-font-secondary)" }}>No training runs recorded yet.</p>
@@ -302,8 +302,8 @@ export default function Analytics() {
               {activeTraining && (
                 <p className="text-xs mb-3 font-semibold" style={{ color: "var(--cl-font-secondary)" }}>
                   Loss: <span style={{ color: "var(--cl-blue)" }}>{activeTraining.loss_function ?? "configured"}</span>
-                  &nbsp; · &nbsp;Batch: <span style={{ color: "var(--cl-blue)" }}>{activeTraining.batch}</span>
-                  &nbsp; · &nbsp;Run: <span style={{ color: "var(--cl-blue)" }}>{activeTraining.id}</span>
+                  {", Batch: "}<span style={{ color: "var(--cl-blue)" }}>{activeTraining.batch}</span>
+                  {", Run: "}<span style={{ color: "var(--cl-blue)" }}>{activeTraining.id}</span>
                 </p>
               )}
               <div className="flex flex-row gap-4 items-start">

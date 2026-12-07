@@ -13,6 +13,8 @@ from app.services.workspace import Workspace, WorkspaceError
 from app.services.workspace import SCHEMA_VERSION
 from app.services.local_models import LocalModels
 from app.local_model_routes import router, install_errors
+from app.screening_routes import router as screening_router
+from app.services.screening import Screening
 
 logger = logging.getLogger(__name__)
 
@@ -30,6 +32,7 @@ def create_app(settings: LocalSettings | None = None) -> FastAPI:
             raise RuntimeError(str(error)) from None
         app.state.workspace = workspace
         app.state.models = LocalModels(workspace)
+        app.state.screening = Screening(app.state.models)
         try:
             yield
         finally:
@@ -46,11 +49,13 @@ def create_app(settings: LocalSettings | None = None) -> FastAPI:
 
     @app.get("/health")
     def health():
+        loaded = app.state.screening.session is not None
         return {"status": "ok", "runtime": "local", "storage_ready": app.state.workspace.ready,
-                "schema_version": SCHEMA_VERSION, "model_loaded": False, "model_framework": None}
+                "schema_version": SCHEMA_VERSION, "model_loaded": loaded, "model_framework": "onnx" if loaded else None}
 
     install_errors(app)
     app.include_router(router)
+    app.include_router(screening_router)
 
     if settings.frontend_dir.is_dir():
         app.mount("/", StaticFiles(directory=settings.frontend_dir, html=True), name="frontend")

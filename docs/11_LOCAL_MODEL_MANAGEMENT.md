@@ -1,8 +1,7 @@
 # Local model management
 
 Consumer: lab members importing a model and operators recovering their workspace.
-WI-04 implements import, inspection and explicit selection. Production inference
-belongs to WI-09; selected does not mean an inference session has loaded.
+WI-04 implements import, inspection and explicit selection. The local Showcase loads the selected model on its first prediction request.
 
 ## Supported packages and setup
 
@@ -13,7 +12,7 @@ cd backend
 uv sync --locked --extra models --python 3.12
 ```
 
-Restart the server, then refresh Models. The storage-only installation also works;
+Restart the server, then use Refresh models in Analysis settings. The storage-only installation also works;
 it can display saved metadata but cannot import or select without these extras.
 Supported packages follow the [v1 contract](10_PORTABLE_MODEL_CONTRACT.md): exactly
 `model.onnx`, `manifest.json`, `evaluation.json` with explicit three-class semantics.
@@ -21,7 +20,7 @@ Do not upload a bare graph, framework checkpoint, pickle or training folder.
 
 ## User workflow
 
-1. Open Models and choose a ZIP no larger than 256 MiB.
+1. Open Analysis settings and choose a ZIP no larger than 256 MiB.
 2. Import it. CPU compatibility is checked before the model is saved locally.
 3. Inspect identity, classes, operating setting, geometry and evaluation details.
 4. Select it explicitly. The stored bytes and current CPU compatibility are
@@ -58,7 +57,7 @@ total 258 MiB and each JSON 1 MiB. Clients cannot increase these limits.
 Validation runs away from the async event loop. Cancellation retains the slot
 until its thread/native worker finishes cleanup; cancellation observed before
 commit prevents import/selection publication. A lost response after commit is
-reconciled by refreshing Models and retrying an identical import if necessary.
+reconciled by refreshing the model list and retrying an identical import if necessary.
 
 Errors use safe `code`/`message` responses: 413 size, 422 incompatible package,
 404 unknown model, 409 conflict/unavailable/busy, 503 runtime/storage, 408 upload

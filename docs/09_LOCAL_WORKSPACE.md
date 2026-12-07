@@ -5,9 +5,8 @@ integrating model/dataset/results services with the local persistence boundary.
 
 ## Supported environment
 
-Linux with a local filesystem; Python 3.12, uv, Node.js 24/npm. WI-01 has no
-inference dependency or GPU requirement. The lab's 16 GB/RTX 3090 assumption will
-be measured when inference and batch work are implemented.
+Linux with a local filesystem, Python 3.12, uv, Node.js 24 and npm. Install the
+optional models extra to screen images on CPU.
 
 Run the exact install/start commands in [README](../README.md). Dependencies are
 locked by `backend/uv.lock` and `frontend/package-lock.json`. `requirements.txt` is
@@ -40,7 +39,7 @@ the local configuration.
 | Entry | Purpose |
 | --- | --- |
 | `workspace.sqlite3` | Versioned metadata, checksum/size, relative artifact references and availability. |
-| `artifacts/<generated-id>.bin` | Opaque committed bytes, including original validated model ZIPs. |
+| `artifacts/<generated-id>.bin` | Opaque committed bytes, including validated model ZIPs and screening result ZIPs. |
 | `staging/<generated-id>.tmp` | In-progress files, cleaned by exclusive startup recovery. |
 | `.workspace.lock` | OS process lock; persists as a file after shutdown. Never delete it to bypass ownership. |
 

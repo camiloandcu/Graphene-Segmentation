@@ -336,6 +336,31 @@ artificial dependency. Training and app verification can use separate branches
 of the dependency graph without requiring parallel agents. Later findings can
 revise the provisional decomposition before the affected proposal is prepared.
 
+## Local screening Showcase
+
+Scope approved by the project owner for a guided local demonstration. The
+scientific study and production release retain their own acceptance gates.
+The implementation includes local ONNX screening and exports with the existing
+package registry. The workflow revision prioritizes image intake and inspection.
+See [Showcase workflow](02_REQUIREMENTS_AND_UX.md#showcase-workflow).
+
+Verification through the supported application entry points:
+
+- The production frontend build and TypeScript check passed.
+- The local backend and portable model-contract suites passed (114 tests).
+- Browser checks exercise empty, offline and recovered startup, keyboard
+  navigation, model import and recovery, single and batch review, paired
+  original and overlay, and mobile layout.
+- Browser batch checks cover ranking, partial failure and retry, model identity,
+  matching CSV and ZIP ranks, saved mask bytes and per-image downloads. An
+  independent researcher-role review used the local application and informed
+  the upload priority, compare layout and narrow-screen navigation.
+
+Use `scripts/check-local-ui.py`, `scripts/check-model-ui.py` and
+`scripts/check-screening-ui.py` to replay the browser checks. Trained model
+packages, microscopy images, private meeting files and captures are kept in
+the local workspace. The demonstration establishes workflow feasibility.
+
 ## Shared completion and release gates
 
 Keep these separate from item acceptance criteria and implementation tasks:

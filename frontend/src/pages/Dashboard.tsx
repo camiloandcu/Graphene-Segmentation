@@ -508,7 +508,7 @@ export default function Dashboard() {
                       className="text-xs"
                       style={{ color: "var(--cl-font-secondary)" }}
                     >
-                      {selectedModel.version} • {selectedModel.architecture || "Unknown"}
+                      {selectedModel.version}, {selectedModel.architecture || "Unknown"}
                     </span>
                   </div>
 
