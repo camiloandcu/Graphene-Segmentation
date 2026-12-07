@@ -100,11 +100,8 @@ export default function App() {
       <main id="main" ref={main} className={`workspace-main view-${view}`} tabIndex={-1}>
         <div className="page-heading">
           <h1 ref={heading} tabIndex={-1}>{pages[view].title}</h1>
-          <p>{{
-            analyze: "Screen optical micrographs for few-layer graphene.",
-            results: "Compare predicted coverage and inspect the segmentation in each image.",
-            models: "Choose the segmentation model and check the local server.",
-          }[view]}</p>
+          {view === "analyze" && <p>Screen optical micrographs for few-layer graphene.</p>}
+          {view === "models" && <p>Choose the segmentation model and check the local server.</p>}
         </div>
         {connection === "error" && view !== "models" && (
           <div className="notice notice-error" role="alert">

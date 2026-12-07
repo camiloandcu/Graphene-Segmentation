@@ -366,12 +366,6 @@ export default function ScreeningWorkspace({ view, model, ready, refreshing, mod
         <p className="model-note">{working ? message : "Coverage is predicted few-layer pixels divided by all pixels in the image."}</p>
         {working && <progress aria-label="Images processed" value={finished} max={entries.length || 1} />}
       </div>
-      {ranked.length > 0 && <div className="batch-exports">
-        <button type="button" disabled={working || exporting} onClick={() => exportRanking(ranked.map((entry) => entry.result))}>
-          <Icon name="download" /> Ranking CSV</button>
-        <button type="button" disabled={working || exporting} onClick={() => void downloadMasks()}>
-          <Icon name="download" /> {exporting ? "Preparing ZIP…" : "Masks ZIP"}</button>
-      </div>}
     </div> : <section className="panel results-empty">
       <span className="upload-mark"><Icon name="land-plot" /></span>
       <h2>No results yet</h2><p>Analyze at least one micrograph to see its coverage and segmentation.</p>
@@ -404,6 +398,12 @@ export default function ScreeningWorkspace({ view, model, ready, refreshing, mod
         </ol>
       </section>
       <Preview result={inspected.result} />
+    </div>}
+    {ranked.length > 0 && <div className="batch-exports">
+        <button type="button" disabled={working || exporting} onClick={() => exportRanking(ranked.map((entry) => entry.result))}>
+          <Icon name="download" /> Ranking CSV</button>
+        <button type="button" disabled={working || exporting} onClick={() => void downloadMasks()}>
+          <Icon name="download" /> {exporting ? "Preparing ZIP…" : "Masks ZIP"}</button>
     </div>}
   </div>;
 }

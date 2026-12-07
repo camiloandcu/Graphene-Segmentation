@@ -167,10 +167,15 @@ progress { display: block; margin-top: 8px; max-width: 100%; }
 .new-batch-dialog p { margin-top: 9px; color: var(--muted); }
 .dialog-actions { display: flex; flex-wrap: wrap; gap: 8px; justify-content: end; margin-top: 19px; }
 
-.batch-summary { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 20px; margin: -11px 0 17px; }
+.results-workspace { position: relative; }
+.batch-summary { min-height: 42px; margin: -7px 0 17px; }
 .batch-summary .model-note { margin-top: 3px; overflow-wrap: anywhere; }
 .batch-summary strong { font-variant-numeric: tabular-nums; }
-.batch-exports { display: flex; gap: 7px; flex-wrap: wrap; }
+.batch-exports { display: flex; gap: 7px; flex-wrap: wrap; margin-top: 14px; }
+@media (min-width: 970px) {
+  .results-workspace:has(.batch-exports) .batch-summary { padding-right: 270px; }
+  .batch-exports { position: absolute; top: 0; right: 0; margin-top: 0; }
+}
 .batch-exports button { font-size: .87rem; }
 .results-empty { display: grid; justify-items: center; gap: 11px; padding: 42px 14px; text-align: center; }
 .results-empty p { color: var(--muted); }
