@@ -21,6 +21,7 @@ parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument('--fixtures', required=True, type=Path)
 parser.add_argument('--output', default='/tmp/graphene-wi04-review', type=Path)
 parser.add_argument('--port', default=8014, type=int)
+parser.add_argument('--browser-executable')
 args = parser.parse_args()
 root = Path(__file__).resolve().parents[1]
 args.output.mkdir(parents=True, exist_ok=True)
@@ -60,7 +61,7 @@ with tempfile.TemporaryDirectory(prefix='graphene-wi04-browser-') as directory:
     server = start()
     try:
         with sync_playwright() as playwright:
-            browser = playwright.chromium.launch(headless=True, args=['--no-sandbox'])
+            browser = playwright.chromium.launch(executable_path=args.browser_executable, headless=True, args=['--no-sandbox'])
             page = browser.new_page(viewport={'width':1440, 'height':1000})
             page.on('pageerror', lambda error: failures.append(str(error)))
             page.on('dialog', lambda dialog: (failures.append('Unexpected dialog'), dialog.dismiss()))
@@ -90,7 +91,7 @@ with tempfile.TemporaryDirectory(prefix='graphene-wi04-browser-') as directory:
             entries.nth(1).locator('summary').first.click()
             expect(entries.nth(1).get_by_text('few-layer pixel recall', exact=True)).to_be_visible()
             expect(entries.nth(1).get_by_text('These results have not been independently verified', exact=False)).to_be_visible()
-            assert page.locator('img').count() == 0
+            assert page.locator('.model-list img').count() == 0
             entries.nth(0).locator('summary').first.click()
             expect(entries.nth(0).get_by_text('Unmeasured:', exact=False)).to_be_visible()
             assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
@@ -109,7 +110,7 @@ with tempfile.TemporaryDirectory(prefix='graphene-wi04-browser-') as directory:
             stop(server)
             server = start()
             page.reload()
-            expect(page.locator('.selection-summary')).to_contain_text('Synthetic identity fixture')
+            expect(page.get_by_role('button', name='Select model Synthetic identity fixture', exact=True)).to_have_text('Selected')
             assert state()['selected_model_id'] == selected
             results['backend_browser_restart'] = 'passed'
 
@@ -121,17 +122,17 @@ with tempfile.TemporaryDirectory(prefix='graphene-wi04-browser-') as directory:
             other.get_by_role('button', name='Select model '+alternative['name'], exact=True).click()
             expect(other.locator('.model-feedback')).to_contain_text('selected and saved locally')
             page.evaluate('window.dispatchEvent(new Event("focus"))')
-            expect(page.locator('.selection-summary')).to_contain_text(alternative['name'])
+            expect(page.get_by_role('button', name='Select model '+alternative['name'], exact=True)).to_have_text('Selected')
             selected = alternative['model_id']
             other.close()
             results['other_tab_selection_reconciliation'] = 'passed'
 
             page.route('**/api/models', lambda route: route.abort())
-            page.get_by_role('button', name='Refresh Models', exact=True).click()
+            page.get_by_role('button', name='Refresh models', exact=True).click()
             expect(page.get_by_text('Showing last confirmed model data.', exact=False)).to_be_visible()
             page.screenshot(path=str(args.output/'connection-stale.png'), full_page=True)
             page.unroute('**/api/models')
-            page.get_by_role('button', name='Refresh Models', exact=True).click()
+            page.get_by_role('button', name='Refresh models', exact=True).click()
             expect(page.get_by_text('Showing last confirmed model data.', exact=False)).not_to_be_visible()
             results['connection_failure_retry_stale_state'] = 'passed'
 
@@ -139,7 +140,7 @@ with tempfile.TemporaryDirectory(prefix='graphene-wi04-browser-') as directory:
             snapshot = state()
             snapshot['validation_available'] = False
             page.route('**/api/models', lambda route: route.fulfill(json=snapshot))
-            page.get_by_role('button', name='Refresh Models', exact=True).click()
+            page.get_by_role('button', name='Refresh models', exact=True).click()
             expect(page.get_by_role('heading', name='Model support needs installation')).to_be_visible()
             expect(page.get_by_role('button', name='Import model', exact=True)).to_be_disabled()
             page.screenshot(path=str(args.output/'missing-runtime.png'), full_page=True)
@@ -153,7 +154,7 @@ with tempfile.TemporaryDirectory(prefix='graphene-wi04-browser-') as directory:
             (workspace/relative).write_bytes(b'corrupt fixture')
             server = start()
             page.reload()
-            expect(page.get_by_text('Selected file is missing or damaged.', exact=False)).to_be_visible()
+            expect(page.get_by_text('The selected model file is missing or damaged.', exact=False)).to_be_visible()
             assert state()['selected_model_id'] == selected
             page.screenshot(path=str(args.output/'unavailable-selection.png'), full_page=True)
             page.get_by_role('button', name='Select model Synthetic identity fixture', exact=True).click()
@@ -173,7 +174,7 @@ with tempfile.TemporaryDirectory(prefix='graphene-wi04-browser-') as directory:
             expect(mobile.get_by_role('link', name='Skip to workspace')).to_be_focused()
             mobile.keyboard.press('Enter')
             expect(mobile.locator('#main')).to_be_focused()
-            expect(mobile.get_by_role('heading', name='Models', exact=True)).to_be_visible()
+            expect(mobile.get_by_role('heading', name='Analysis settings', exact=True)).to_be_visible()
             results['narrow_layout_and_skip_link'] = 'passed'
             assert not failures, failures
             results['page_errors'] = failures

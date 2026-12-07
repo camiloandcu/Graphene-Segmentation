@@ -1,5 +1,13 @@
 # Project repair review
 
+## Local screening Showcase
+
+The [Showcase work item](06_DECISIONS_AND_WORK_ITEMS.md#local-screening-showcase)
+records scope and verification. The [Showcase workflow](02_REQUIREMENTS_AND_UX.md#showcase-workflow)
+describes Analyze images, Review results and Analysis settings.
+
+## Work-item history
+
 Status: WI-01 through WI-05 merged; WI-03 and WI-04 stakeholder accepted on
 2026-10-08. WI-05 software is technically verified; genuine lab dataset review
 remains pending. WI-06 revised proposal is explicitly approved on 2026-10-09; software and real 30-epoch Colab training/recovery are verified.

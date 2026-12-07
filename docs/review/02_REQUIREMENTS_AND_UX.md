@@ -1,5 +1,34 @@
 # Requirements and UX brief
 
+## Showcase workflow
+
+**Analyze images** opens at startup and puts the image picker, supported
+formats, queue and analysis action ahead of model setup. The queue supports
+additions and individual removal before a run. Starting a new batch asks
+before clearing the current browser queue.
+
+**Review results** opens when the run finishes. It ranks successful fields by
+predicted few-layer pixels divided by all pixels and keeps failed filenames
+available for recovery. The viewer opens with a paired original and overlay
+on desktop and a full-width overlay on narrow screens. The researcher can
+switch views, control overlay opacity, zoom, and download image-level assets.
+The batch exports include a coverage CSV and a ZIP of indexed masks and
+metadata in the same order. The model is pinned for the run and its retries.
+The queue and selected field survive navigation within the page. Reloading the
+page starts a fresh queue.
+
+**Analysis settings** houses explicit model import and selection, evaluation
+details, and local connection diagnostics. An unavailable model or connection
+provides a recovery action on the analysis path.
+
+The visual design uses light panels for lists and controls, a dark neutral
+inspection canvas, distinct named class swatches, and tabular figures for
+coverage. Both images in Compare fit at the same scale without cropping.
+
+The [Showcase work item](06_DECISIONS_AND_WORK_ITEMS.md#local-screening-showcase)
+records verification. The proposed work below describes the broader release
+and includes capabilities that are outside this implementation.
+
 ## Primary task: find few-layer graphene
 
 Surface mode: Operate. Preserve useful existing interface foundations and focus

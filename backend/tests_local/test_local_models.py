@@ -392,3 +392,57 @@ def test_cancelled_validation_cannot_commit_import_or_selection(tmp_path, packag
         assert service.list()['selected_model_id'] == first
         assert len(service.list()['models']) == 2
         path.unlink()
+
+
+def test_screening_pins_requested_model_and_exports_exact_mask(tmp_path, packages):
+    from PIL import Image
+
+    first, second, *_ = packages
+    image_buffer = io.BytesIO()
+    Image.new("RGB", (49, 27), (0, 255, 0)).save(image_buffer, format="PNG")
+    image = image_buffer.getvalue()
+    high_depth = io.BytesIO()
+    Image.new("I;16", (10, 10), 1000).save(high_depth, format="PNG")
+    with TestClient(app_at(tmp_path)) as client:
+        model = upload(client, first).json()["model"]
+        other = upload(client, second).json()["model"]
+        assert select(client, other["model_id"]).status_code == 200
+        url = f"/api/screening/{model['model_id']}"
+        assert client.post(url, params={"filename": "bad.jpg"}, content=b"broken").status_code == 422
+        rejected = client.post(url, params={"filename": "16bit.png"}, content=high_depth.getvalue())
+        assert rejected.status_code == 422 and rejected.json()["code"] == "image_depth"
+        assert not client.get("/health").json()["model_loaded"]
+        response = client.post(url, params={"filename": "=field.png"}, content=image)
+        assert response.status_code == 200, response.text
+        health = client.get("/health").json()
+        assert health["model_loaded"] and health["model_framework"] == "onnx"
+        result = response.json()
+        assert result["model_id"] == model["model_id"]
+        assert result["bundle_sha256"] == model["bundle_sha256"]
+        assert result["image_sha256"] == hashlib.sha256(image).hexdigest()
+        assert (result["width"], result["height"]) == (49, 27)
+        assert sum(result["class_pixels"]) == 49 * 27
+        assert result["few_layer_fraction"] == result["class_pixels"][1] / (49 * 27)
+        path = f"/api/screening/results/{result['result_id']}"
+        downloaded = client.get(f"{path}/mask.png", params={"download": True})
+        assert downloaded.headers["Content-Disposition"].startswith("attachment;")
+        assert "Content-Disposition" not in client.get(f"{path}/overlay.png").headers
+        with Image.open(io.BytesIO(downloaded.content)) as mask:
+            assert mask.size == (49, 27)
+            assert mask.mode == "P"
+            assert set(mask.tobytes()) <= {0, 1, 2}
+        export = client.post("/api/screening/exports/batch", json={"results": [result["result_id"]]})
+        assert export.status_code == 200
+        with zipfile.ZipFile(io.BytesIO(export.content)) as package:
+            item, = json.loads(package.read("ranking.json"))
+            assert item["filename"] == "=field.png"
+            assert item["model_sha256"] == model["model_sha256"]
+            assert package.read(item["mask"]) == client.get(f"{path}/mask.png").content
+        assert client.post("/api/screening/exports/batch", json={"results": [result["result_id"]] * 2}).status_code == 422
+    with TestClient(app_at(tmp_path)) as client:
+        assert not client.get("/health").json()["model_loaded"]
+        bundle_response = client.get(f"{path}/result.zip")
+        assert bundle_response.status_code == 200
+        with zipfile.ZipFile(io.BytesIO(bundle_response.content)) as package:
+            assert package.read("source.png") == image
+            assert json.loads(package.read("summary.json"))["model_id"] == model["model_id"]
