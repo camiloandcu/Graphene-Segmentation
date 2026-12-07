@@ -542,7 +542,9 @@ export default function Datasets() {
                 <div className="flex flex-col flex-1 min-w-0">
                   <p className="text-xs font-semibold truncate" style={{ color: "var(--cl-font-primary)" }}>{img.filename}</p>
                   <p className="text-xs" style={{ color: "var(--cl-font-secondary)" }}>
-                    {img.width && img.height ? `${img.width}×${img.height}` : ""} {img.format?.toUpperCase() ?? ""} · {formatBytes(img.size_bytes)}
+                    {img.width && img.height ? `${img.width}×${img.height}, ` : ""}
+                    {img.format ? `${img.format.toUpperCase()}, ` : ""}
+                    {formatBytes(img.size_bytes)}
                   </p>
                 </div>
                 <p className="text-xs" style={{ color: "var(--cl-font-secondary)" }}>{formatDate(img.created_at)}</p>
